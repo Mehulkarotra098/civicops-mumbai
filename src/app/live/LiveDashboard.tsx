@@ -333,13 +333,14 @@ export default function LiveDashboard() {
       const j = (await r.json()) as LiveData;
       setData(j); setErr(null); setUpdated(new Date());
     } catch {
-      setErr('Connection lost — retrying every 10 seconds. Showing the last figures received.');
+      setErr('Connection lost — retrying every 30 seconds. Showing the last figures received.');
     }
   }, []);
 
   useEffect(() => {
     load();
-    const poll = window.setInterval(load, 10_000);
+    // every 30 seconds, and not while the tab is hidden (the feed itself is cached for 30 seconds at the CDN)
+    const poll = window.setInterval(() => { if (document.visibilityState === 'visible') load(); }, 30_000);
     const tick = window.setInterval(() => setNow(Date.now()), 5_000);
     return () => { window.clearInterval(poll); window.clearInterval(tick); };
   }, [load]);

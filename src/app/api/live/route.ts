@@ -6,6 +6,9 @@ import { loadHistory, moneyTrail, MONEY_FLAGS } from '@/lib/history';
 import { CATEGORY_BY_CODE } from '@/lib/config';
 
 export const dynamic = 'force-dynamic';
+// Public figures, the same for everyone: the CDN serves one copy for 30 seconds, so a wall screen or many viewers
+// cost one database round every 30 seconds instead of one per viewer every 10 seconds.
+const CACHE = 'public, max-age=0, s-maxage=30, stale-while-revalidate=60';
 
 const CLOSED = ['verified_resolved', 'duplicate', 'cancelled', 'referred'];
 
@@ -168,7 +171,7 @@ export async function GET() {
         slaDonut: { onTrack: donut.on_track, dueSoon: donut.due_soon, overdue: donut.overdue, met: donut.met, breached: donut.breached },
       };
     }, await getDb());
-    return NextResponse.json(out, { headers: { 'Cache-Control': 'no-store' } });
+    return NextResponse.json(out, { headers: { 'Cache-Control': CACHE } });
   } catch (e) {
     console.error('live feed failed', e);
     return NextResponse.json({ error: 'Live data unavailable' }, { status: 500 });

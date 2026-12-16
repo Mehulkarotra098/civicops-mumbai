@@ -4,7 +4,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
-export function AutoRefresh({ seconds = 15 }: { seconds?: number }) {
+export function AutoRefresh({ seconds = 60 }: { seconds?: number }) {
   const router = useRouter();
   const [at, setAt] = useState<string>('');
   useEffect(() => {
