@@ -6,9 +6,9 @@ import { loadHistory, moneyTrail, MONEY_FLAGS } from '@/lib/history';
 import { CATEGORY_BY_CODE } from '@/lib/config';
 
 export const dynamic = 'force-dynamic';
-// Public figures, the same for everyone: the CDN serves one copy for 30 seconds, so a wall screen or many viewers
-// cost one database round every 30 seconds instead of one per viewer every 10 seconds.
-const CACHE = 'public, max-age=0, s-maxage=30, stale-while-revalidate=60';
+// Public figures, the same for everyone: the CDN serves one copy for 60 seconds, so a wall screen or many viewers
+// cost one database round a minute instead of one per viewer every 10 seconds.
+const CACHE = 'public, max-age=0, s-maxage=60, stale-while-revalidate=120';
 
 const CLOSED = ['verified_resolved', 'duplicate', 'cancelled', 'referred'];
 
