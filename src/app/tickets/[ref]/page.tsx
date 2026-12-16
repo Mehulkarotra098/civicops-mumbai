@@ -44,7 +44,7 @@ export default async function TicketPage({ params }: { params: Promise<{ ref: st
           {t.in_triage ? <span className="chip border-med-edge bg-med-soft text-med"><Icon name="transfer" className="h-3.5 w-3.5" />In triage</span> : null}
           {t.reopen_count ? <span className="chip border-gray-300 text-gray-700"><Icon name="history" className="h-3.5 w-3.5" />Reopened ×{t.reopen_count}</span> : null}
           <OriginBadge origin={t.data_origin} />
-          <span className="sm:ml-auto"><AutoRefresh seconds={20} /></span>
+          <span className="sm:ml-auto"><AutoRefresh seconds={60} /></span>
         </div>
         <div className="grid gap-5 p-4 sm:p-5 lg:grid-cols-[1.5fr_1fr]">
           <div className="min-w-0 space-y-4">

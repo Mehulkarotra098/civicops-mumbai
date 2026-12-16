@@ -1,9 +1,12 @@
 'use client';
-// Projector-friendly live view. Polls /api/live every 10 s; numbers count up, new activity slides in.
+// Projector-friendly live view. Polls /api/live every 60 s (pauses after 30 idle minutes); numbers count up, new activity slides in.
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { LiveMetric, LiveTicket, LiveWard } from '@/components/LiveMap';
+import { useLastActivity } from '@/components/useLastActivity';
+
+const IDLE_MS = 30 * 60_000;
 import { METRIC_LABEL } from '@/components/LiveMap';
 
 const LiveMap = dynamic(() => import('@/components/LiveMap'), {
@@ -319,6 +322,8 @@ const METRICS: { key: LiveMetric; label: string }[] = [{ key: 'utilisation', lab
 export default function LiveDashboard() {
   const [data, setData] = useState<LiveData | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const [paused, setPaused] = useState(false);
+  const last = useLastActivity();
   const [updated, setUpdated] = useState<Date | null>(null);
   const [metric, setMetric] = useState<LiveMetric>('utilisation');
   const [sel, setSel] = useState<string | null>(null);
@@ -333,16 +338,23 @@ export default function LiveDashboard() {
       const j = (await r.json()) as LiveData;
       setData(j); setErr(null); setUpdated(new Date());
     } catch {
-      setErr('Connection lost — retrying every 10 seconds. Showing the last figures received.');
+      setErr('Connection lost — retrying every minute. Showing the last figures received.');
     }
   }, []);
 
   useEffect(() => {
     load();
-    const poll = window.setInterval(load, 10_000);
+    // every 60 seconds, not while the tab is hidden, and not after 30 minutes with nobody at the screen
+    // (the feed itself is cached for 60 seconds at the CDN, so many viewers share one database round)
+    const poll = window.setInterval(() => {
+      if (document.visibilityState !== 'visible') return;
+      const idle = Date.now() - last.current > IDLE_MS;
+      setPaused(idle);
+      if (!idle) load();
+    }, 60_000);
     const tick = window.setInterval(() => setNow(Date.now()), 5_000);
     return () => { window.clearInterval(poll); window.clearInterval(tick); };
-  }, [load]);
+  }, [load, last]);
 
   useEffect(() => {
     const on = () => setFull(document.fullscreenElement === root.current);
@@ -392,6 +404,12 @@ export default function LiveDashboard() {
           </div>
         </div>
         {err && <p className="mt-2 rounded bg-amber-500/20 px-2 py-1 text-xs text-amber-100" role="alert">{err}</p>}
+        {paused && !err && (
+          <p className="mt-2 rounded bg-slate-700/60 px-2 py-1 text-xs text-white" role="status">
+            Updates paused after 30 minutes without activity.{' '}
+            <button type="button" className="font-semibold underline" onClick={() => { last.current = Date.now(); setPaused(false); load(); }}>Resume</button>
+          </p>
+        )}
       </header>
 
       <div className="space-y-4 p-3 sm:p-5">
